@@ -178,7 +178,7 @@ section{position:relative}
 
 /* ---------- voci ---------- */
 #voci{padding:20px 0 clamp(110px,14vw,190px);overflow:hidden}
-.marq{display:flex;white-space:nowrap;animation:tick 60s linear infinite}
+.marq{display:flex;width:max-content;white-space:nowrap;animation:tick 38s linear infinite}
 .marq:hover{animation-play-state:paused}
 .quote{flex:0 0 auto;display:inline-flex;flex-direction:column;justify-content:space-between;white-space:normal;width:clamp(300px,32vw,460px);min-height:230px;margin-right:22px;padding:30px;background:var(--card);border:1px solid var(--line)}
 .quote q{font-family:"BC";font-weight:800;font-size:clamp(25px,2.1vw,32px);line-height:1.08;text-transform:uppercase;quotes:none}
@@ -299,7 +299,7 @@ footer .bt a:hover{color:#fff}
 .panel .hint{color:var(--mu);font-size:14.5px;margin-bottom:24px}
 .f{display:grid;gap:16px}
 .f label{display:grid;gap:7px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#bbb}
-.f input,.f select,.f textarea{font:inherit;font-size:16px;color:var(--tx);background:#0f0f0f;border:1px solid #333;padding:12px 13px;border-radius:2px;width:100%;text-transform:none;letter-spacing:0;font-weight:400}
+.f input,.f select,.f textarea{min-width:0;font:inherit;font-size:16px;color:var(--tx);background:#0f0f0f;border:1px solid #333;padding:12px 13px;border-radius:2px;width:100%;text-transform:none;letter-spacing:0;font-weight:400}
 .f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--red)}
 .f textarea{min-height:90px;resize:vertical}
 .f .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -353,9 +353,13 @@ footer .bt a:hover{color:#fff}
   .map{position:relative;top:0;height:300px}
   .f .two{grid-template-columns:1fr}
   .rowsed .r{grid-template-columns:1fr 1fr;}
+  .rowsed .r{padding-bottom:12px;border-bottom:1px solid var(--line)}
+  .rowsed .r input[type=date]{grid-column:1/-1}
+  .rowsed .r .del{justify-self:end;min-width:44px;min-height:40px}
   .scrollcue{display:none}
 }
 @media (max-width:560px){
+  .marq{animation-duration:26s}
   nav.top .status .lng{display:none}
   nav.top .logo img{height:32px}
   #hero .sub{gap:22px}
@@ -372,11 +376,11 @@ html:not(.js) #hero h1 .ln>span,html:not(.js) .mask>span,html:not(.js) .rv,html:
 html:not(.js) #mf .rr{color:var(--red)}
 html:not(.js) #contatti .grid{grid-template-columns:1fr}
 html:not(.js) .strack{display:grid;gap:16px}
-html:not(.js) .marq{animation:none;overflow-x:auto;padding:0 var(--pad)}
+html:not(.js) .marq{width:auto;animation:none;overflow-x:auto;padding:0 var(--pad)}
 html:not(.js) #innovazione .pin{position:relative;height:auto;padding:100px 0 90px}
 html:not(.js) .track{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){
-  *,*:before,*:after{animation-duration:.01s!important;transition-duration:.01s!important}
+  *,*:before,*:after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}
 }
 </style>
 </head>
@@ -590,7 +594,7 @@ Data e posti: chiedi in reception.</p></div></article></div></div>
           <label>Visibile dal<input type="date" id="fA"></label>
           <label>Fino al<input type="date" id="fB"></label>
         </div>
-        <label class="chk"><input type="checkbox" id="fP"> In evidenza (in cima e nella striscia rossa)</label>
+        <label class="chk"><input type="checkbox" id="fP"> In evidenza (sempre per primo)</label>
         <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px">
           <button class="btn" id="save"><span>Pubblica</span></button>
           <button class="btn ghost" id="cancelEd" style="display:none"><span>Annulla modifica</span></button>
@@ -629,7 +633,7 @@ function load(){try{var j=JSON.parse(localStorage.getItem(KEY));if(j&&j.items)re
 var DB=load();
 function save(){DB.upd=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){if(e&&e.name==='QuotaExceededError')throw e}}
 function active(){var t=ymd(now());return DB.items.filter(function(n){return (!n.from||n.from<=t)&&(!n.to||n.to>=t)})}
-function exceptionFor(day){var r=null;DB.items.forEach(function(n){if(n.rows)n.rows.forEach(function(x){if(x.d===day)r=x})});return r}
+function exceptionFor(day){var r=null;DB.items.forEach(function(n){if(n.rows&&!r)n.rows.forEach(function(x){if(x.d===day)r=x})});return r}
 function hoursFor(d){var ex=exceptionFor(ymd(d));if(ex)return {sp:true,c:!!ex.c,a:ex.a,b:ex.b};var w=WEEK[d.getDay()];return w?{a:w[0],b:w[1]}:{c:true}}
 function mins(h){var p=h.split(':');return +p[0]*60+ +p[1]}
 function hh(h){return h.replace(/^0/,'')}
@@ -770,7 +774,7 @@ function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');setTim
 
 /* ---------- staff ---------- */
 var authed=false,etype='orari',editing=null;
-function openStaff(e){if(e)e.preventDefault();openOv('#staff');if(authed){showEditor()}else{$('#lock').style.display='';$('#editor').style.display='none';var ins=$$('#pinbox input');ins.forEach(function(i){i.value=''});setTimeout(function(){ins[0].focus()},80)}}
+function openStaff(e){if(e)e.preventDefault();openOv('#staff');if(authed){showEditor()}else{$('#lock').style.display='';$('#editor').style.display='none';$('#pinerr').textContent='';var ins=$$('#pinbox input');ins.forEach(function(i){i.value=''});setTimeout(function(){ins[0].focus()},80)}}
 $('#staffBtn').onclick=openStaff;$('#staffBtn2').onclick=openStaff;
 $$('#pinbox input').forEach(function(inp,i,all){
   inp.addEventListener('input',function(){inp.value=inp.value.replace(/\D/g,'');if(inp.value&&all[i+1])all[i+1].focus();var v=all.map(function(x){return x.value}).join('');
@@ -779,32 +783,36 @@ $$('#pinbox input').forEach(function(inp,i,all){
 });
 var IMGDATA=null;
 var LBL={novita:['Nome del macchinario','Es. Panca inclinata Hammer','A cosa serve','Es. Petto alto, con regolazione dello schienale in 6 posizioni']};
-function setType(t){etype=t;$$('#types button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});var L=LBL[t]||['Titolo','Es. Orari festivit\u00e0 natalizie','Testo','Due righe per gli iscritti'];$('#lT').textContent=L[0];$('#fT').placeholder=L[1];$('#lX').textContent=L[2];$('#fX').placeholder=L[3];$('#novBox').style.display=t==='novita'?'':'none';if(!editing){var e2=new Date(now());e2.setDate(e2.getDate()+(t==='novita'?60:14));$('#fB').value=ymd(e2)}$('#rowsBox').style.display=(t==='orari'||t==='chiusura')?'':'none';if((t==='orari'||t==='chiusura')&&!$$('#rowsed .r').length)addRow(t==='chiusura');if(t==='chiusura')$$('#rowsed .r input[type=checkbox]').forEach(function(c){c.checked=true})}
+function setType(t){if(etype==='chiusura'&&t==='orari'&&!editing)$$('#rowsed .r input[type=checkbox]').forEach(function(c){c.checked=false});etype=t;$$('#types button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});var L=LBL[t]||['Titolo','Es. Orari festivit\u00e0 natalizie','Testo','Due righe per gli iscritti'];$('#lT').textContent=L[0];$('#fT').placeholder=L[1];$('#lX').textContent=L[2];$('#fX').placeholder=L[3];$('#novBox').style.display=t==='novita'?'':'none';if(!editing){var e2=new Date(now());e2.setDate(e2.getDate()+(t==='novita'?60:14));$('#fB').value=ymd(e2)}$('#rowsBox').style.display=(t==='orari'||t==='chiusura')?'':'none';if((t==='orari'||t==='chiusura')&&!$$('#rowsed .r').length)addRow(t==='chiusura');if(t==='chiusura')$$('#rowsed .r input[type=checkbox]').forEach(function(c){c.checked=true})}
 $$('#types button').forEach(function(b){b.onclick=function(){setType(b.dataset.t)}});
 function addRow(closed,data){var d=data||{};var r=document.createElement('div');r.className='r';
   r.innerHTML='<input type="date" value="'+(d.d||ymd(now()))+'"><input type="time" value="'+(d.a||'09:00')+'"><input type="time" value="'+(d.b||'14:00')+'"><label class="chk" style="font-size:13px"><input type="checkbox" '+((closed||d.c)?'checked':'')+'> chiuso</label><button class="del" title="Togli">&times;</button>';
   $('.del',r).onclick=function(){r.remove()};$('#rowsed').appendChild(r)}
 $('#addRow').onclick=function(e){e.preventDefault();addRow(etype==='chiusura')};
 function setImg(d){IMGDATA=d;$('#imgPrev').style.display=d?'':'none';$('#imgPrevI').style.backgroundImage=d?'url('+d+')':'';if(!d)$('#fImg').value=''}
-$('#fImg').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var W=1200,sc=Math.min(1,W/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);setImg(c.toDataURL('image/jpeg',.8))};im.src=rd.result};rd.readAsDataURL(f)});
+$('#fImg').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var W=1200,sc=Math.min(1,W/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);setImg(c.toDataURL('image/jpeg',.8))};im.onerror=function(){setImg(null);toast('Foto non leggibile: provane un\u2019altra')};im.src=rd.result};rd.readAsDataURL(f)});
 $('#imgDel').onclick=function(e){e.preventDefault();setImg(null)};
 function resetForm(){editing=null;setImg(null);$('#fArea').selectedIndex=0;$('#edT').textContent='Nuovo avviso';$('#cancelEd').style.display='none';$('#fT').value='';$('#fX').value='';$('#rowsed').innerHTML='';var t=now();$('#fA').value=ymd(t);var e=new Date(t);e.setDate(e.getDate()+14);$('#fB').value=ymd(e);$('#fP').checked=false;setType('orari')}
 function showEditor(){$('#lock').style.display='none';$('#editor').style.display='';if(!editing)resetForm();list()}
 function list(){var t=ymd(now());$('#list').innerHTML='<div class="lbl" style="padding:14px 0 4px">Avvisi pubblicati</div>'+DB.items.map(function(n){var st=(n.to&&n.to<t)?'scaduto':(n.from&&n.from>t)?'programmato':'visibile';
   return '<div class="it"><div><div class="t">'+esc(n.title)+'</div><div class="s">'+TL[n.t]+' \u00b7 '+st+(n.to?' \u00b7 fino al '+bello(n.to):'')+'</div></div><div class="acts"><button data-ed="'+n.id+'">Modifica</button><button data-del="'+n.id+'">Elimina</button></div></div>'}).join('');
-  $$('[data-del]').forEach(function(b){b.onclick=function(){DB.items=DB.items.filter(function(n){return n.id!==b.dataset.del});save();board();list();toast('Avviso eliminato')}});
+  $$('[data-del]').forEach(function(b){b.onclick=function(){DB.items=DB.items.filter(function(n){return n.id!==b.dataset.del});if(editing===b.dataset.del)resetForm();save();board();list();toast('Avviso eliminato')}});
   $$('[data-ed]').forEach(function(b){b.onclick=function(){var n=DB.items.filter(function(x){return x.id===b.dataset.ed})[0];editing=n.id;$('#edT').textContent='Modifica avviso';$('#cancelEd').style.display='';$('#fT').value=n.title;$('#fX').value=n.text||'';$('#fA').value=n.from||'';$('#fB').value=n.to||'';$('#fP').checked=!!n.pin;$('#rowsed').innerHTML='';etype=n.t;setImg(n.img||null);if(n.area)$('#fArea').value=n.area;(n.rows||[]).forEach(function(r){addRow(false,r)});setType(n.t);$('#editor').scrollIntoView({behavior:'smooth'})}})}
 $('#cancelEd').onclick=function(){resetForm()};
 $('#save').onclick=function(){var title=$('#fT').value.trim();if(!title){$('#fT').focus();toast('Manca il titolo');return}
   var n={id:editing||('n'+Date.now()),t:etype,title:title,text:$('#fX').value.trim(),from:$('#fA').value,to:$('#fB').value,pin:$('#fP').checked};
   if(etype==='orari'||etype==='chiusura'){n.rows=$$('#rowsed .r').map(function(r){var i=$$('input',r);return i[3].checked?{d:i[0].value,c:true}:{d:i[0].value,a:i[1].value,b:i[2].value}}).filter(function(r){return r.d})}
   if(etype==='novita'){n.area=$('#fArea').value;if(IMGDATA)n.img=IMGDATA}
-  if(etype==='chiusura'&&n.rows&&n.rows.length){var last=n.rows.map(function(r){return r.d}).sort().pop();if(!n.to||n.to>last)n.to=last}
+  if(n.rows&&!n.rows.length){toast('Aggiungi almeno un giorno');return}
+  if(n.rows&&n.rows.some(function(r){return !r.c&&(!r.a||!r.b||r.b<=r.a)})){toast('Controlla gli orari: la chiusura va dopo l\u2019apertura');return}
+  if(n.rows){var last=n.rows.map(function(r){return r.d}).sort().pop();if(etype==='chiusura'||(n.to&&n.to<last))n.to=last;if(n.from&&n.from>n.to&&n.to)n.from=ymd(now())}
+  if(n.from&&n.to&&n.to<n.from){toast('La data \u00abFino al\u00bb viene prima di \u00abVisibile dal\u00bb');return}
+  if(n.to&&n.to<ymd(now())){toast('La data \u00abFino al\u00bb \u00e8 gi\u00e0 passata');return}
   if(editing){DB.items=DB.items.map(function(x){return x.id===editing?n:x})}else DB.items.unshift(n);
   var isNew=!editing,tp=etype;
   try{save()}catch(err){toast('Foto troppo pesante per la demo: provane una pi\u00f9 leggera');DB=load();return}
   SL.i=0;board();if(!isNew){var ix=active().slice().sort(function(x,y){return (y.pin?1:0)-(x.pin?1:0)}).map(function(x){return x.id}).indexOf(n.id);if(ix>=0)slGo(ix)}else{var ix2=active().slice().sort(function(x,y){return (y.pin?1:0)-(x.pin?1:0)}).map(function(x){return x.id}).indexOf(n.id);if(ix2>=0)slGo(ix2)}
-  resetForm();list();closeOv($('#staff'));toast('Avviso pubblicato');setTimeout(function(){location.hash='';$(tp==='novita'?'#bacheca':'#bacheca').scrollIntoView({behavior:'smooth'})},250)};
+  resetForm();list();closeOv($('#staff'));toast(n.from&&n.from>ymd(now())?'Avviso programmato dal '+bello(n.from):'Avviso pubblicato');setTimeout(function(){location.hash='';$(tp==='novita'?'#bacheca':'#bacheca').scrollIntoView({behavior:'smooth'})},250)};
 $('#reset').onclick=function(e){e.preventDefault();DB={items:JSON.parse(JSON.stringify(SEED)),upd:null};try{localStorage.removeItem(KEY)}catch(e){}board();list();toast('Demo ripristinata')};
 
 /* ---------- video: da testo a file in memoria, iPhone non legge i video "data:" ---------- */
